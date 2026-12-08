@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Uzay Kaşifi Onluk Birlik</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@700;900&display=swap">
+<style>
+/* Uzay üssü: ortada tek sütun, büyük dokunma alanları */
+:root{color-scheme:dark;--bg:#14214a;--panel:#22336b;--line:#4a62ad;--ink:#fff;--soft:#c5d2ff;--ten:#34c6f4;--one:#ffc83d;--go:#4ed18a;--no:#ff8a6b;--dark:#0d1533}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:700 18px/1.4 Nunito,system-ui,sans-serif;margin:0;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,.num,button{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
+h1{font-size:2.1rem;line-height:1.1;margin:6px 0;text-align:center}
+h2{font-size:1.4rem;margin:8px 0;text-align:center;line-height:1.25}
+p{margin:6px 0;text-align:center;color:var(--soft)}
+button{font-size:1.25rem;font-weight:800;border:0;border-radius:18px;padding:10px 18px;min-height:56px;cursor:pointer;background:var(--one);color:var(--dark);box-shadow:0 5px 0 #0006}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.alt{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.blue{background:var(--ten)}.green{background:var(--go)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.col{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.panel{background:var(--panel);border-radius:22px;padding:14px;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top button{font-size:1rem;min-height:48px;padding:6px 14px}
+.stars{font-size:1.1rem;text-align:center}
+.bar{height:14px;background:var(--dark);border-radius:9px;margin:20px 12px 8px;position:relative}
+.bar i{display:block;height:100%;background:var(--go);border-radius:9px;transition:width .5s}
+.bar svg{position:absolute;top:-13px;width:40px;height:40px;margin-left:-20px;transition:left .5s;transform:rotate(90deg)}
+.hero{display:block;margin:0 auto;width:150px;height:150px}
+.blocks{display:flex;gap:18px;justify-content:center;align-items:flex-end;flex-wrap:wrap;min-height:190px}
+.tens,.ones{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ones{display:grid;grid-template-columns:repeat(5,26px);align-content:end}
+.rod{display:flex;flex-direction:column;gap:2px;background:var(--dark);padding:3px;border-radius:7px}
+.rod b{width:20px;height:15px;background:var(--ten);border-radius:3px}
+.cube{width:26px;height:26px;background:var(--one);border-radius:6px;border:3px solid #b97f00}
+.rod,.cube{animation:pop .25s}
+.lit{outline:4px solid #fff;transform:scale(1.1)}
+@keyframes pop{from{transform:scale(.3)}}
+.num{font-size:4.4rem;line-height:1;text-align:center;font-weight:800}
+.choices button{min-width:96px;font-size:2rem}
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.builder .panel{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0;min-width:0}
+.builder .area{min-height:176px;display:flex;align-items:flex-end;justify-content:center}
+.builder .tens{gap:3px}.builder .rod b{width:11px}
+.pm{display:flex;gap:10px}.pm button{min-width:56px;font-size:1.8rem;padding:4px}
+.count{font-size:1.15rem}
+#msg{min-height:3em;font-size:1.2rem;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.badge{background:var(--panel);border-radius:20px;padding:12px 8px;text-align:center;font-size:.95rem}
+.badge .ico{font-size:3rem;line-height:1.2}
+.badge.locked{opacity:.5}.badge.locked .ico{filter:grayscale(1)}
+.badge small{display:block;color:var(--soft)}
+#toast{pointer-events:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);background:#fff;color:var(--dark);border-radius:20px;padding:10px 20px;text-align:center;z-index:20;width:min(90%,340px);box-shadow:0 8px 24px #0008}
+.conf{position:fixed;top:-20px;font-size:24px;pointer-events:none;animation:fall 1.8s linear forwards;z-index:15}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+#rest{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+#rest h1{font-size:2.2rem}#rest .zzz{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.6rem;font-weight:800;color:var(--ten);animation:bob 2s ease-in-out infinite}
+#rest .moon{font-size:3rem}
+</style>
+<main class="wrap" id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script>
+const app=document.getElementById('app');
+const ROCKET='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C68 20 70 48 64 72H36C30 48 32 20 50 4Z" fill="#fff"/><circle cx="50" cy="38" r="10" fill="#34c6f4"/><path d="M36 52 18 78l18-6zM64 52l18 26-18-6z" fill="#ff8a6b"/><path d="M40 74h20L50 96Z" fill="#ffc83d"/></svg>';
+const ASTRO='<svg class="hero" viewBox="0 0 120 120" role="img" aria-label="Astronot çocuk"><rect x="30" y="68" width="60" height="46" rx="20" fill="#e8eeff"/><circle cx="60" cy="48" r="40" fill="#e8eeff"/><circle cx="60" cy="48" r="31" fill="#0d1533"/><circle cx="60" cy="52" r="23" fill="#f2c29b"/><path d="M37 49C36 22 82 20 83 49C70 47 64 40 60 36C55 45 46 49 37 49Z" fill="#5a3720"/><circle cx="51" cy="55" r="3.5" fill="#0d1533"/><circle cx="70" cy="55" r="3.5" fill="#0d1533"/><path d="M52 64q8 8 17 0" fill="none" stroke="#0d1533" stroke-width="3" stroke-linecap="round"/><rect x="47" y="92" width="26" height="14" rx="5" fill="#34c6f4"/></svg>';
+
+const LEVELS={
+ kolay:{ad:'Kolay',gezegen:'🌙 Ay',min:11,max:20,types:['say','say','say','ayir'],cls:'green',badge:'ay'},
+ orta:{ad:'Orta',gezegen:'🔴 Mars',min:21,max:50,types:['say','yap','ayir','yap'],cls:'',badge:'mars'},
+ zor:{ad:'Zor',gezegen:'🪐 Satürn',min:31,max:99,types:['yap','karsilastir','paket','ayir'],cls:'blue',badge:'saturn'}};
+const BADGES={
+ ilk:['🚀','İlk Kalkış','İlk doğru cevap'],
+ seri:['🔥','Süper Seri','Arka arkaya 5 doğru'],
+ mimar:['🧱','Sayı Mimarı','5 sayı kur'],
+ ay:['🌙','Ay Kaşifi','Kolay görevi bitir'],
+ mars:['🔴','Mars Kaşifi','Orta görevi bitir'],
+ saturn:['🪐','Satürn Kaşifi','Zor görevi bitir'],
+ kusursuz:['💎','Kusursuz Pilot','Bir görevi hatasız bitir'],
+ kahraman:['🏆','Uzay Kahramanı','Üç gezegeni de bitir']};
+const TOTAL=8;
+let save={badges:[],built:0,sound:true};
+try{Object.assign(save,JSON.parse(localStorage.getItem('onluk-uzay'))||{})}catch(e){}
+const store=()=>{try{localStorage.setItem('onluk-uzay',JSON.stringify(save))}catch(e){}};
+let G=null,Q=null,lastSay='',timers=[];
+
+/* ---- ses ---- */
+const synth=window.speechSynthesis;
+let ac;
+function trVoice(){return synth&&synth.getVoices().find(v=>/^tr/i.test(v.lang))}
+function say(t){lastSay=t;if(!save.sound||!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';const v=trVoice();if(v)u.voice=v;u.rate=.85;u.pitch=1.1;synth.speak(u)}
+function beep(freqs){if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+
+/* ---- yardımcılar ---- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const rod='<div class="rod">'+'<b></b>'.repeat(10)+'</div>';
+const blocks=(t,o)=>`<div class="blocks" role="img" aria-label="${t} onluk, ${o} birlik"><div class="tens">${rod.repeat(t)}</div><div class="ones">${'<div class="cube"></div>'.repeat(o)}</div></div>`;
+const $=s=>app.querySelector(s);
+const on=(s,f)=>app.querySelectorAll(s).forEach(el=>el.onclick=()=>f(el));
+const soundBtn=()=>`<button class="alt" id="mute">${save.sound?'🔊 Ses açık':'🔇 Ses kapalı'}</button>`;
+function wireMute(){on('#mute',b=>{save.sound=!save.sound;store();if(!save.sound&&synth)synth.cancel();b.textContent=save.sound?'🔊 Ses açık':'🔇 Ses kapalı'})}
+const header=()=>`<div class="top"><button class="alt" id="home">🏠 Ana sayfa</button>${soundBtn()}</div>`;
+function wireHeader(){wireMute();on('#home',()=>{clear();menu()})}
+
+/* ---- ana sayfa ---- */
+function menu(){inPlay=false;clear();G=null;
+ app.innerHTML=`<div class="top"><span class="stars">🏅 ${save.badges.length}/8</span>${soundBtn()}</div>
+ ${ASTRO}<h1>Uzay Kaşifi<br>Onluk Birlik</h1>
+ <div class="col"><button class="alt" id="learn">📘 Önce Öğren</button>
+ ${Object.entries(LEVELS).map(([k,l])=>`<button class="${l.cls}" data-lv="${k}">${l.gezegen} · ${l.ad} ${save.badges.includes(l.badge)?'✅':''}</button>`).join('')}
+ <button class="alt" id="badges">🏅 Rozetlerim</button></div>
+ <p id="voiceNote" hidden>Bu cihazda Türkçe ses bulunamadı. Cihaz ayarlarından Türkçe konuşma sesi ekleyin.</p>`;
+ wireMute();on('[data-lv]',b=>start(b.dataset.lv));on('#learn',()=>learn(0));on('#badges',badgePage);
+ later(()=>{if(synth&&synth.getVoices().length&&!trVoice())$('#voiceNote').hidden=false;if(!synth)$('#voiceNote').hidden=false},800);
+}
+
+/* ---- öğrenme ---- */
+const LESSON=[
+ {t:0,o:1,h:'Bu 1 birlik.',s:'Merhaba Muhammed Musab! Bu küçük sarı küp, bir birlik.'},
+ {t:0,o:10,h:'10 tane birlik',s:'Burada on tane birlik var. Haydi birlikte paketleyelim.'},
+ {t:1,o:0,h:'10 birlik = 1 onluk',s:'On birlik birleşti, bir onluk oldu!'},
+ {t:1,o:3,h:'1 onluk 3 birlik = 13',s:'Bir onluk ve üç birlik, on üç eder.'},
+ {t:2,o:5,h:'2 onluk 5 birlik = 25',s:'İki onluk ve beş birlik, yirmi beş eder. Şimdi sıra sende!'}];
+function learn(i){inPlay=true;clear();const L=LESSON[i];
+ app.innerHTML=`${header()}<h2>${L.h}</h2><div class="panel">${blocks(L.t,L.o)}</div>
+ <div class="row"><button class="alt" id="hear">🔊 Dinle</button><button class="alt" id="cnt">👆 Say</button><button class="green" id="next">${i<LESSON.length-1?'İleri ➡️':'Oyuna başla 🚀'}</button></div>`;
+ wireHeader();say(L.s);
+ on('#hear',()=>say(L.s));on('#cnt',()=>countAloud());
+ on('#next',()=>i<LESSON.length-1?learn(i+1):menu());
+}
+/* blokları tek tek yakarak say: onluklar onar, birlikler birer */
+function countAloud(){clear();const items=[...app.querySelectorAll('.blocks .rod,.blocks .cube')];let n=0;
+ items.forEach((el,i)=>{const v=n+=el.classList.contains('rod')?10:1;
+  later(()=>{items.forEach(x=>x.classList.remove('lit'));el.classList.add('lit');say(String(v));beep([300+i*25])},i*900)});
+ later(()=>items.forEach(x=>x.classList.remove('lit')),items.length*900+300);
+}
+
+/* ---- oyun ---- */
+function start(k){inPlay=true;G={k,i:0,stars:0,streak:0,errors:0,used:[],order:[]};
+ const t=LEVELS[k].types;G.order=shuffle([...t,...t]);next()}
+function pickNumber(){const L=LEVELS[G.k];let n;do n=rnd(L.min,L.max);while(G.used.includes(n));G.used.push(n);return n}
+function next(){clear();
+ if(G.i>=TOTAL)return finish();
+ const type=G.order[G.i],n=pickNumber();
+ Q={type,n,t:Math.floor(n/10),o:n%10,tries:0,done:false,bt:0,bo:0};
+ let body='',text='';
+ if(type==='say'){text='Blokları say. Hangi sayı?';
+  body=`<div class="panel">${blocks(Q.t,Q.o)}</div>${choices(numberOptions(n).map(v=>[v,v]))}`;Q.answer=String(n)}
+ if(type==='ayir'){text=`${n} sayısında kaç onluk, kaç birlik var?`;
+  const set=new Set([`${Q.t}-${Q.o}`]);
+  if(Q.t!==Q.o)set.add(`${Q.o}-${Q.t}`);
+  while(set.size<3)set.add(`${Math.max(0,Q.t+rnd(-1,1))}-${rnd(0,9)}`);
+  body=`<div class="num">${n}</div><div class="col choices">${shuffle([...set]).map(v=>{const[a,b]=v.split('-');return`<button class="alt" data-v="${v}">${a} onluk ${b} birlik</button>`}).join('')}</div>`;Q.answer=`${Q.t}-${Q.o}`}
+ if(type==='paket'){const t=rnd(2,7),o=rnd(11,19);Q.n=t*10+o;Q.t=t+1;Q.o=o-10;
+  text=`${t} onluk ve ${o} birlik hangi sayı eder? İpucu: On birlik, bir onluk yapar.`;
+  body=`<div class="panel">${blocks(t,o)}</div>${choices(numberOptions(Q.n,[t*10+o%10]).map(v=>[v,v]))}`;Q.answer=String(Q.n)}
+ if(type==='karsilastir'){let a=Q.t,b=Q.o;if(a===b)b=(b+3)%10;if(b===0)b=a===9?8:a+1;
+  const x=a*10+b,y=b*10+a;Q.n=Math.max(x,y);Q.t=Math.floor(Q.n/10);Q.o=Q.n%10;
+  text='Hangi sayı daha büyük? Önce onluklara bak.';
+  body=choices([[x,x],[y,y]]);Q.answer=String(Q.n)}
+ if(type==='yap'){text=`Roket için ${n} sayısını yap. Onluk ve birlik ekle.`;
+  body=`<div class="num">${n}</div><div class="builder">${col('t','Onluk')}${col('o','Birlik')}</div><div class="row"><button class="green" id="check">✅ Kontrol et</button></div>`}
+ Q.text=text;
+ app.innerHTML=`${header()}<div class="bar"><i style="width:${G.i/TOTAL*100}%"></i></div>
+ <div class="stars">Görev ${G.i+1}/${TOTAL} · ⭐ ${G.stars}</div>
+ <h2>${text}</h2><div class="row"><button class="alt" id="hear">🔊 Tekrar dinle</button></div>
+ ${body}<div id="msg" aria-live="polite"></div><div class="row" id="after"></div>`;
+ $('.bar').insertAdjacentHTML('beforeend',ROCKET);$('.bar svg').style.left=(G.i/TOTAL*100)+'%';
+ wireHeader();on('#hear',()=>say(Q.text));
+ on('[data-v]',b=>answer(b.dataset.v===Q.answer,b));
+ if(type==='yap'){on('[data-step]',b=>step(b.dataset.step,+b.dataset.d));on('#check',()=>answer(Q.bt===Q.t&&Q.bo===Q.o));draw()}
+ window.scrollTo(0,0);say(text);
+}
+const choices=list=>`<div class="row choices">${list.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('')}</div>`;
+function numberOptions(n,extra=[]){const s=new Set([n]);
+ const rev=(n%10)*10+Math.floor(n/10);
+ shuffle([...extra,rev,n+10,n-10,n+1,n-1]).forEach(v=>{if(s.size<3&&v>9&&v<100)s.add(v)});
+ return shuffle([...s])}
+const col=(k,ad)=>`<div class="panel"><div class="count" id="c${k}"></div><div class="area" id="a${k}"></div><div class="pm"><button class="alt" data-step="${k}" data-d="-1" aria-label="${ad} çıkar">−</button><button class="${k==='t'?'blue':''}" data-step="${k}" data-d="1" aria-label="${ad} ekle">+</button></div></div>`;
+function step(k,d){if(Q.done)return;const key='b'+k,v=Math.min(9,Math.max(0,Q[key]+d));if(v===Q[key])return;Q[key]=v;beep([k==='t'?330:600]);say(`${v} ${k==='t'?'onluk':'birlik'}`);draw()}
+function draw(){$('#ct').textContent=`${Q.bt} onluk`;$('#co').textContent=`${Q.bo} birlik`;
+ $('#at').innerHTML=`<div class="tens">${rod.repeat(Q.bt)}</div>`;$('#ao').innerHTML=`<div class="ones">${'<div class="cube"></div>'.repeat(Q.bo)}</div>`}
+function msg(t){$('#msg').textContent=t}
+
+function answer(ok,btn){if(Q.done)return;clear();
+ const explain=`${Q.t} onluk, ${Q.o} birlik: ${Q.n}.`;
+ if(ok){Q.done=true;const first=Q.tries===0;if(first){G.stars++;G.streak++}
+  const praise=shuffle(['Harika!','Süpersin!','Aferin Muhammed Musab!','Çok iyi!'])[0];
+  msg(`${praise} ${explain}`);say(`${praise} ${explain}`);beep([523,659,784]);confetti(10);
+  if(btn)btn.className='green';
+  award('ilk');if(G.streak>=5)award('seri');
+  if(Q.type==='yap'){save.built++;store();if(save.built>=5)award('mimar')}
+  finishQuestion();return}
+ Q.tries++;G.errors++;G.streak=0;beep([220,180]);if(btn){btn.disabled=true}
+ let hint;
+ if(Q.type==='yap')hint=Q.bt!==Q.t?(Q.bt<Q.t?'Biraz daha onluk ekle.':'Onluk fazla oldu, biraz çıkar.'):(Q.bo<Q.o?'Biraz daha birlik ekle.':'Birlik fazla oldu, biraz çıkar.');
+ else hint={say:'Önce onlukları onar onar say, sonra birlikleri ekle.',ayir:'Soldaki rakam onluk, sağdaki rakam birliktir.',paket:'On tane sarı küpü bir onluk yap, sonra say.',karsilastir:'Onluğu çok olan sayı daha büyüktür.'}[Q.type];
+ /* karşılaştırmada iki seçenek var: ilk yanlışta doğruyu bloklarla göster */
+ if(Q.tries>=2||Q.type==='karsilastir'){Q.done=true;
+  const m=`Birlikte bakalım: ${explain}`;msg(m);say(m);
+  $('#msg').insertAdjacentHTML('beforebegin',`<div class="panel">${blocks(Q.t,Q.o)}</div>`);
+  finishQuestion();return}
+ msg(`Tekrar dene! ${hint}`);say(`Tekrar dene. ${hint}`);
+}
+function finishQuestion(){app.querySelectorAll('[data-v],[data-step],#check').forEach(b=>b.disabled=true);
+ $('#after').innerHTML=`<button class="green" id="go">İleri ➡️</button>`;on('#go',()=>{G.i++;next()});
+ $('#go').scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function finish(){const L=LEVELS[G.k];
+ app.innerHTML=`${header()}${ASTRO}<h1>${L.gezegen} görevi tamam!</h1><div class="num">⭐ ${G.stars}/${TOTAL}</div>
+ <p>İlk denemede doğru cevapların yıldız oldu.</p>
+ <div class="row"><button class="green" id="again">🔁 Tekrar oyna</button><button id="badges">🏅 Rozetlerim</button></div>`;
+ wireHeader();on('#again',()=>start(G.k));on('#badges',badgePage);
+ say(`Tebrikler Muhammed Musab! Görevi bitirdin. ${G.stars} yıldız kazandın.`);confetti(30);beep([523,659,784,1047]);
+ award(L.badge);if(G.errors===0)award('kusursuz');
+ if(['ay','mars','saturn'].every(b=>save.badges.includes(b)))award('kahraman');
+}
+
+/* ---- rozetler ---- */
+let queue=[],showing=false;
+function award(id){if(save.badges.includes(id))return;save.badges.push(id);store();queue.push(id);if(!showing)showToast()}
+function showToast(){const el=document.getElementById('toast'),id=queue.shift();if(!id){showing=false;el.hidden=true;return}
+ showing=true;const[ico,ad]=BADGES[id];el.innerHTML=`<div style="font-size:3rem">${ico}</div>Yeni rozet: ${ad}`;el.hidden=false;setTimeout(showToast,2200)}
+function badgePage(){clear();
+ app.innerHTML=`${header()}<h1>Rozetlerim</h1><div class="badges">${Object.entries(BADGES).map(([id,[i,a,d]])=>{const has=save.badges.includes(id);return`<div class="badge ${has?'':'locked'}"><div class="ico">${has?i:'🔒'}</div>${a}<small>${d}</small></div>`}).join('')}</div>
+ <div class="row"><button class="alt" id="reset">Rozetleri sıfırla (yeni öğrenci)</button></div>`;
+ wireHeader();let sure=false;on('#reset',b=>{if(!sure){sure=true;b.textContent='Emin misin? Tekrar dokun';return}save.badges=[];save.built=0;store();badgePage()});
+ say(`${save.badges.length} rozetin var.`);
+}
+function confetti(n){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='conf';s.textContent=['⭐','✨','🌟'][i%3];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2500)}}
+
+/* ---- mola uyarısı: oyun ya da konu anlatımı ekranında 20 dakika geçince ---- */
+const BREAK_SEC=20*60;let inPlay=false,playSec=0,breakShown=false;
+function showBreak(){breakShown=true;clear();if(synth)synth.cancel();
+ const z=ASTRO.replace('<circle cx="51" cy="55" r="3.5" fill="#0d1533"/><circle cx="70" cy="55" r="3.5" fill="#0d1533"/>','<path d="M46 55q5 4 10 0M65 55q5 4 10 0" fill="none" stroke="#0d1533" stroke-width="3" stroke-linecap="round"/>');
+ const el=document.createElement('div');el.id='rest';el.setAttribute('role','alertdialog');el.setAttribute('aria-label','Dinlenme vakti');
+ el.innerHTML=`<div class="moon">🌙</div>${z}<div class="zzz">Zzz…</div><h1>Şimdi biraz dinlenme vakti!</h1><p>20 dakika oynadın. Gözlerini dinlendir, bir su iç.</p><button class="green" id="restHome">🏠 Ana sayfaya dön</button><button class="alt" id="restHear">🔊 Tekrar dinle</button>`;
+ document.body.appendChild(el);
+ const msg='Muhammed Musab, şimdi biraz dinlenme vakti! Ana sayfaya dön.';
+ beep([523,440,392]);setTimeout(()=>say(msg),500);
+ document.getElementById('restHear').onclick=()=>say(msg);
+ document.getElementById('restHome').onclick=()=>{el.remove();breakShown=false;playSec=0;if(synth)synth.cancel();menu()};
+ document.getElementById('restHome').focus()}
+setInterval(()=>{if(document.hidden||!inPlay||breakShown)return;if(++playSec>=BREAK_SEC)showBreak()},1000);
+if(synth)synth.getVoices();
+menu();
+</script>

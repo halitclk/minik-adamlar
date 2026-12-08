@@ -201,16 +201,20 @@
 
         <div class="game-switcher" role="tablist" aria-label="Oyun seçimi">
           <button type="button" class="game-tab active" data-game="turkce-hece">
-            📖 Türkçe: Hece Birleştir
+            📖 Türkçe Oyunları <span class="tab-count" id="gameCountTurkce">6</span>
           </button>
           <button type="button" class="game-tab" data-game="mat-islem">
-            🔢 Matematik: Görsel İşlem
+            🔢 Matematik Oyunları <span class="tab-count" id="gameCountMat">3</span>
           </button>
           <button type="button" class="game-tab" data-game="hayat-dy">
-            🌱 Hayat Bilgisi: Doğru mu Yanlış mı?
+            🌱 Hayat Bilgisi Oyunları <span class="tab-count" id="gameCountHayat">1</span>
           </button>
         </div>
 
+        <!-- İnteraktif HTML Oyun Kartları -->
+        <div id="externalGamesGrid" class="external-games-grid"></div>
+
+        <!-- Hızlı Mini Alıştırma Panosu -->
         <div id="gameBoard" class="game-board"></div>
       </div>
     </section>
@@ -409,6 +413,28 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oyun Oynatıcı Modalı -->
+  <div id="gamePlayerModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gamePlayerTitle">
+    <div class="modal-backdrop" data-close-modal="gamePlayerModal"></div>
+    <div class="modal-dialog modal-game" id="gamePlayerDialog">
+      <div class="modal-top">
+        <div class="modal-badges">
+          <span id="gamePlayerSubjectBadge" class="badge badge-turkce">📖 Türkçe</span>
+          <h2 id="gamePlayerTitle">Oyun</h2>
+        </div>
+        <div class="modal-top-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="claimGameStarBtn">⭐ Oynadım (+2 Yıldız)</button>
+          <button type="button" class="btn btn-soft btn-sm" id="fullscreenGameBtn" title="Tam Ekran">⛶ Tam Ekran</button>
+          <a href="#" target="_blank" rel="noopener" class="btn btn-soft btn-sm" id="openGameNewTabBtn" title="Yeni Sekmede Aç">↗ Yeni Sekme</a>
+          <button type="button" class="btn-icon-close" data-close-modal="gamePlayerModal" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+      <div class="game-frame-wrap">
+        <iframe id="gamePlayerFrame" title="Etkileşimli 1. Sınıf Oyunu" allow="autoplay; fullscreen; microphone" allowfullscreen></iframe>
       </div>
     </div>
   </div>

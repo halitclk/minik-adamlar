@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harf Avcıları - Türkçe Alfabe Oyunu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EA;
+    --ink:#33314E;
+    --sun:#FFC93C;
+    --coral:#FF6F59;
+    --sky:#4FC0D0;
+    --leaf:#8BC34A;
+    --grape:#9B72CF;
+    --card-a:#FFE1A8;
+    --card-b:#C7F0DB;
+    --card-c:#D9E4FF;
+    --card-d:#FFD6E0;
+    --shadow: 6px 6px 0 rgba(51,49,78,0.15);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Baloo 2', sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,201,60,0.35) 0, transparent 40%),
+      radial-gradient(circle at 88% 8%, rgba(79,192,208,0.3) 0, transparent 38%),
+      radial-gradient(circle at 90% 85%, rgba(139,195,74,0.25) 0, transparent 40%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding:18px;
+  }
+  h1,h2,h3{font-family:'Fredoka', sans-serif; margin:0;}
+  .wrap{max-width:760px; margin:0 auto;}
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:#fff;
+    border:4px solid var(--ink);
+    border-radius:28px 28px 34px 20px;
+    padding:14px 20px;
+    box-shadow:var(--shadow);
+    flex-wrap:wrap;
+  }
+  .title-block{display:flex; align-items:center; gap:12px;}
+  .mascot{
+    font-size:2.6rem;
+    animation: sway 3.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes sway{
+    0%,100%{transform:rotate(-6deg);}
+    50%{transform:rotate(6deg);}
+  }
+  header h1{font-size:1.5rem; color:var(--coral);}
+  header p{margin:2px 0 0; font-size:0.85rem; color:var(--ink); opacity:0.75;}
+  .stars{
+    display:flex; align-items:center; gap:6px;
+    background:var(--sun);
+    border:3px solid var(--ink);
+    border-radius:999px;
+    padding:8px 16px;
+    font-weight:700;
+    font-family:'Fredoka', sans-serif;
+    font-size:1.1rem;
+    white-space:nowrap;
+  }
+
+  nav{
+    display:flex;
+    gap:10px;
+    margin:18px 0;
+    flex-wrap:wrap;
+  }
+  nav button{
+    flex:1 1 auto;
+    min-width:150px;
+    font-family:'Fredoka', sans-serif;
+    font-size:1rem;
+    font-weight:700;
+    padding:12px 10px;
+    border-radius:18px;
+    border:4px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    box-shadow: 4px 4px 0 rgba(51,49,78,0.15);
+    transition: transform .12s ease;
+  }
+  nav button:hover{transform:translateY(-2px);}
+  nav button.active{
+    background:var(--coral);
+    color:#fff;
+  }
+
+  section.panel{
+    background:#fff;
+    border:4px solid var(--ink);
+    border-radius:26px;
+    padding:22px;
+    box-shadow:var(--shadow);
+    min-height:340px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---- Letter Zoo ---- */
+  .zoo-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(90px,1fr));
+    gap:12px;
+  }
+  .letter-tile{
+    aspect-ratio:1/1;
+    border:4px solid var(--ink);
+    border-radius:22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:1.6rem;
+    background:var(--card-a);
+    transition: transform .15s ease;
+    user-select:none;
+  }
+  .letter-tile:nth-child(4n+2){background:var(--card-b); border-radius:40% 20% 40% 20%;}
+  .letter-tile:nth-child(4n+3){background:var(--card-c); border-radius:20% 40% 20% 40%;}
+  .letter-tile:nth-child(4n+4){background:var(--card-d);}
+  .letter-tile .emoji{font-size:1.4rem;}
+  .letter-tile.pop{animation:pop .5s ease;}
+  @keyframes pop{
+    0%{transform:scale(1);}
+    35%{transform:scale(1.35) rotate(-6deg);}
+    70%{transform:scale(0.92) rotate(4deg);}
+    100%{transform:scale(1);}
+  }
+  #zoo-caption{
+    margin-top:16px;
+    min-height:34px;
+    text-align:center;
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--grape);
+  }
+
+  /* ---- Find the letter ---- */
+  .find-stage{text-align:center;}
+  .find-question{font-size:1.15rem; margin-bottom:6px;}
+  .target-emoji{font-size:3.4rem; display:block; margin:6px 0 4px;}
+  .find-options{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    margin:22px 0 8px;
+    flex-wrap:wrap;
+  }
+  .find-btn{
+    width:88px; height:88px;
+    font-family:'Fredoka', sans-serif;
+    font-size:2.2rem;
+    font-weight:700;
+    border:4px solid var(--ink);
+    border-radius:24px;
+    background:var(--sky);
+    color:#fff;
+    cursor:pointer;
+    transition: transform .12s ease;
+  }
+  .find-btn:hover{transform:translateY(-3px) scale(1.03);}
+  .find-btn.correct{background:var(--leaf);}
+  .find-btn.wrong{background:var(--coral);}
+  #find-feedback{
+    min-height:30px;
+    font-weight:700;
+    font-size:1.1rem;
+    color:var(--coral);
+  }
+  #find-next{
+    display:inline-block;
+    margin-top:8px;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    padding:10px 22px;
+    border-radius:999px;
+    border:4px solid var(--ink);
+    background:var(--sun);
+    cursor:pointer;
+  }
+
+  /* ---- Word builder ---- */
+  .word-stage{text-align:center;}
+  .word-hint{font-size:3rem; margin-bottom:6px;}
+  .word-slots{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:18px 0;
+  }
+  .slot{
+    width:56px; height:64px;
+    border:4px dashed var(--ink);
+    border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka', sans-serif;
+    font-size:1.8rem;
+    font-weight:700;
+    background:var(--card-a);
+  }
+  .slot.filled{border-style:solid; background:var(--leaf); color:#fff;}
+  .letter-bank{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .bank-btn{
+    width:56px; height:56px;
+    font-family:'Fredoka', sans-serif;
+    font-size:1.6rem;
+    font-weight:700;
+    border:4px solid var(--ink);
+    border-radius:16px;
+    background:var(--grape);
+    color:#fff;
+    cursor:pointer;
+  }
+  .bank-btn:disabled{opacity:0.25; cursor:default;}
+  #word-feedback{
+    min-height:34px;
+    font-weight:700;
+    font-size:1.15rem;
+    color:var(--grape);
+    margin-top:14px;
+  }
+  #word-next{
+    display:inline-block;
+    margin-top:6px;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    padding:10px 22px;
+    border-radius:999px;
+    border:4px solid var(--ink);
+    background:var(--sun);
+    cursor:pointer;
+  }
+
+  .confetti-piece{
+    position:fixed;
+    top:-20px;
+    font-size:1.6rem;
+    pointer-events:none;
+    animation: fall linear forwards;
+    z-index:99;
+  }
+  @keyframes fall{
+    to{ transform:translateY(105vh) rotate(360deg); opacity:0.9; }
+  }
+
+  footer{
+    text-align:center;
+    margin-top:16px;
+    font-size:0.8rem;
+    opacity:0.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <div class="mascot">🐉</div>
+      <div>
+        <h1>Harf Avcıları</h1>
+        <p>Kolay mod • Türkçe alfabeyi eğlenerek öğren!</p>
+      </div>
+    </div>
+    <div class="stars">⭐ <span id="star-count">0</span></div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="zoo">🦁 Harf Bahçesi</button>
+    <button class="tab-btn" data-tab="find">🔍 Harfi Bul</button>
+    <button class="tab-btn" data-tab="word">🧩 Kelime Kur</button>
+  </nav>
+
+  <section class="panel" id="panel-zoo">
+    <h2>Harflere dokun, kim olduklarını gör!</h2>
+    <div class="zoo-grid" id="zoo-grid"></div>
+    <div id="zoo-caption">Bir harfe tıkla 👆</div>
+  </section>
+
+  <section class="panel hidden" id="panel-find">
+    <h2>Ejderha Draco'ya yardım et!</h2>
+    <div class="find-stage">
+      <p class="find-question" id="find-question">Draco diyor ki:</p>
+      <span class="target-emoji" id="find-emoji">🐲</span>
+      <div class="find-options" id="find-options"></div>
+      <div id="find-feedback"></div>
+      <button id="find-next" class="hidden">Sıradaki ➜</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="panel-word">
+    <h2>Harfleri sırayla dokun, kelimeyi kur!</h2>
+    <div class="word-stage">
+      <span class="word-hint" id="word-hint">🌙</span>
+      <div class="word-slots" id="word-slots"></div>
+      <div class="letter-bank" id="letter-bank"></div>
+      <div id="word-feedback"></div>
+      <button id="word-next" class="hidden">Sıradaki ➜</button>
+    </div>
+  </section>
+
+  <footer>Harf Avcıları 🐉 — 7 yaş için eğlenceli Türkçe alfabe oyunu</footer>
+</div>
+
+<script>
+/* ---------------- Data ---------------- */
+const ALPHABET = [
+  {l:"A", word:"Arı",       emoji:"🐝"},
+  {l:"B", word:"Balık",     emoji:"🐟"},
+  {l:"C", word:"Civciv",    emoji:"🐤"},
+  {l:"Ç", word:"Çilek",     emoji:"🍓"},
+  {l:"D", word:"Deve",      emoji:"🐪"},
+  {l:"E", word:"Elma",      emoji:"🍎"},
+  {l:"F", word:"Fil",       emoji:"🐘"},
+  {l:"G", word:"Gül",       emoji:"🌹"},
+  {l:"Ğ", word:"Dağ",       emoji:"⛰️"},
+  {l:"H", word:"Horoz",     emoji:"🐓"},
+  {l:"I", word:"Ispanak",   emoji:"🥬"},
+  {l:"İ", word:"İnek",      emoji:"🐄"},
+  {l:"J", word:"Jaguar",    emoji:"🐆"},
+  {l:"K", word:"Kedi",      emoji:"🐱"},
+  {l:"L", word:"Leylek",    emoji:"🦢"},
+  {l:"M", word:"Maymun",    emoji:"🐒"},
+  {l:"N", word:"Nilüfer",   emoji:"🌸"},
+  {l:"O", word:"Ördek",     emoji:"🦆"},
+  {l:"Ö", word:"Öküz",      emoji:"🐂"},
+  {l:"P", word:"Papağan",   emoji:"🦜"},
+  {l:"R", word:"Rüzgar",    emoji:"🌬️"},
+  {l:"S", word:"Serçe",     emoji:"🐦"},
+  {l:"Ş", word:"Şemsiye",   emoji:"☂️"},
+  {l:"T", word:"Tavşan",    emoji:"🐰"},
+  {l:"U", word:"Uçurtma",   emoji:"🪁"},
+  {l:"Ü", word:"Üzüm",      emoji:"🍇"},
+  {l:"V", word:"Vapur",     emoji:"🚢"},
+  {l:"Y", word:"Yılan",     emoji:"🐍"},
+  {l:"Z", word:"Zürafa",    emoji:"🦒"},
+];
+
+const EASY_WORDS = [
+  {word:"AY", emoji:"🌙"},
+  {word:"EL", emoji:"✋"},
+  {word:"OK", emoji:"🏹"},
+  {word:"AT", emoji:"🐎"},
+  {word:"İP", emoji:"🪢"},
+];
+
+const PRAISE = ["Harikasın! 🎉","Süpersin kaplan! 🐯","Bravo şampiyon! 🏆","Aferin sana! 🌟","Vay canına, doğru! 🎈"];
+const TRY_AGAIN = ["Az kaldı, tekrar dene! 😄","Olsun, bir daha bak! 🐸","Draco senden emin, tekrar dene! 🐉","Hop, yanlış kapı! Tekrar dene 🙈"];
+
+let stars = 0;
+function addStar(n){
+  stars += n;
+  document.getElementById('star-count').textContent = stars;
+}
+
+/* ---------------- Speech (Türkçe sesli okuma) ---------------- */
+let turkishVoice = null;
+function pickVoice(){
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  turkishVoice = voices.find(v => v.lang === 'tr-TR') || voices.find(v => v.lang && v.lang.startsWith('tr')) || null;
+}
+if(window.speechSynthesis){
+  pickVoice();
+  window.speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'tr-TR';
+  if(turkishVoice) utter.voice = turkishVoice;
+  utter.rate = 0.9;
+  utter.pitch = 1.15;
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---------------- Confetti ---------------- */
+function confettiBurst(){
+  const pieces = ["🎉","⭐","🎈","✨","🌟","🎊"];
+  for(let i=0;i<18;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.textContent = pieces[Math.floor(Math.random()*pieces.length)];
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.animationDuration = (1.6 + Math.random()*1.2) + 's';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3000);
+  }
+}
+
+/* ---------------- Tabs ---------------- */
+const tabs = document.querySelectorAll('.tab-btn');
+const panels = {
+  zoo: document.getElementById('panel-zoo'),
+  find: document.getElementById('panel-find'),
+  word: document.getElementById('panel-word'),
+};
+const TAB_INSTRUCTIONS = {
+  zoo: "Harflere dokun, kim olduklarını gör!",
+  find: "Ejderha Draco'ya yardım et!",
+  word: "Harfleri sırayla dokun, kelimeyi kur!",
+};
+tabs.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabs.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    Object.values(panels).forEach(p=>p.classList.add('hidden'));
+    panels[btn.dataset.tab].classList.remove('hidden');
+    speak(TAB_INSTRUCTIONS[btn.dataset.tab]);
+  });
+});
+
+/* ---------------- Letter Zoo ---------------- */
+const zooGrid = document.getElementById('zoo-grid');
+const zooCaption = document.getElementById('zoo-caption');
+ALPHABET.forEach(item=>{
+  const tile = document.createElement('div');
+  tile.className = 'letter-tile';
+  tile.innerHTML = `<span>${item.l}</span><span class="emoji">${item.emoji}</span>`;
+  tile.addEventListener('click', ()=>{
+    tile.classList.remove('pop');
+    void tile.offsetWidth;
+    tile.classList.add('pop');
+    zooCaption.textContent = `${item.l} gibi ${item.word}! ${item.emoji}`;
+    speak(`${item.l}. ${item.l} gibi ${item.word}`);
+    addStar(1);
+  });
+  zooGrid.appendChild(tile);
+});
+
+/* ---------------- Find the Letter (easy: 3 options) ---------------- */
+let findTarget = null;
+const findQuestion = document.getElementById('find-question');
+const findEmoji = document.getElementById('find-emoji');
+const findOptionsEl = document.getElementById('find-options');
+const findFeedback = document.getElementById('find-feedback');
+const findNextBtn = document.getElementById('find-next');
+
+function shuffle(arr){
+  return [...arr].sort(()=>Math.random()-0.5);
+}
+
+function newFindRound(){
+  findFeedback.textContent = "";
+  findNextBtn.classList.add('hidden');
+  findTarget = ALPHABET[Math.floor(Math.random()*ALPHABET.length)];
+  findQuestion.textContent = `Draco diyor ki: "${findTarget.l} harfi nerede?"`;
+  findEmoji.textContent = findTarget.emoji;
+  speak(`${findTarget.l} harfi nerede?`);
+
+  const distractors = shuffle(ALPHABET.filter(x=>x.l!==findTarget.l)).slice(0,2);
+  const options = shuffle([findTarget, ...distractors]);
+
+  findOptionsEl.innerHTML = "";
+  options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'find-btn';
+    btn.textContent = opt.l;
+    btn.addEventListener('click', ()=>{
+      if(btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+      if(opt.l === findTarget.l){
+        btn.classList.add('correct');
+        findFeedback.style.color = '#5a9c2f';
+        const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+        findFeedback.textContent = praise;
+        speak(praise);
+        addStar(2);
+        confettiBurst();
+        findNextBtn.classList.remove('hidden');
+        [...findOptionsEl.children].forEach(b=>b.disabled=true);
+      } else {
+        btn.classList.add('wrong');
+        findFeedback.style.color = '#FF6F59';
+        const tryAgain = TRY_AGAIN[Math.floor(Math.random()*TRY_AGAIN.length)];
+        findFeedback.textContent = tryAgain;
+        speak(tryAgain);
+      }
+    });
+    findOptionsEl.appendChild(btn);
+  });
+}
+findNextBtn.addEventListener('click', newFindRound);
+newFindRound();
+
+/* ---------------- Word Builder (easy: 2-letter words) ---------------- */
+let currentWord = null;
+let builtSoFar = "";
+const wordHint = document.getElementById('word-hint');
+const wordSlots = document.getElementById('word-slots');
+const letterBank = document.getElementById('letter-bank');
+const wordFeedback = document.getElementById('word-feedback');
+const wordNextBtn = document.getElementById('word-next');
+
+function newWordRound(){
+  wordFeedback.textContent = "";
+  wordNextBtn.classList.add('hidden');
+  builtSoFar = "";
+  currentWord = EASY_WORDS[Math.floor(Math.random()*EASY_WORDS.length)];
+  wordHint.textContent = currentWord.emoji;
+
+  wordSlots.innerHTML = "";
+  [...currentWord.word].forEach(()=>{
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    wordSlots.appendChild(slot);
+  });
+
+  const letters = shuffle([...new Set([...currentWord.word, ...shuffle("ABCDEFGKLMNOPRSTUYZ".split("")).slice(0,3)])]);
+  letterBank.innerHTML = "";
+  letters.forEach(ch=>{
+    const btn = document.createElement('button');
+    btn.className = 'bank-btn';
+    btn.textContent = ch;
+    btn.addEventListener('click', ()=>{
+      const needed = currentWord.word[builtSoFar.length];
+      if(ch === needed){
+        wordSlots.children[builtSoFar.length].textContent = ch;
+        wordSlots.children[builtSoFar.length].classList.add('filled');
+        builtSoFar += ch;
+        btn.disabled = true;
+        speak(ch);
+        if(builtSoFar === currentWord.word){
+          wordFeedback.style.color = '#5a9c2f';
+          const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+          wordFeedback.textContent = `${currentWord.word} tamamlandı! ${praise}`;
+          setTimeout(()=>speak(`${currentWord.word}! ${praise}`), 350);
+          addStar(3);
+          confettiBurst();
+          wordNextBtn.classList.remove('hidden');
+          [...letterBank.children].forEach(b=>b.disabled=true);
+        }
+      } else {
+        wordFeedback.style.color = '#FF6F59';
+        const tryAgain = TRY_AGAIN[Math.floor(Math.random()*TRY_AGAIN.length)];
+        wordFeedback.textContent = tryAgain;
+        speak(tryAgain);
+      }
+    });
+    letterBank.appendChild(btn);
+  });
+}
+wordNextBtn.addEventListener('click', newWordRound);
+newWordRound();
+
+/* İlk açılışta Harf Bahçesi yönergesini seslendir */
+setTimeout(()=>speak(TAB_INSTRUCTIONS.zoo), 500);
+</script>
+</body>
+</html>

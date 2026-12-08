@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lila Lale - Sesli Yazma Asistanı</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background-color: #fce4ec;
+            color: #333;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 4px dashed #f06292;
+        }
+        h1 {
+            color: #ad1457;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #c2185b;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        .progress {
+            font-size: 18px;
+            color: #880e4f;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .sentence-box {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            background: #f8bbd0;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .btn {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            background-color: #c2185b;
+            transform: translateY(-2px);
+        }
+        .btn-audio {
+            background-color: #00acc1;
+            box-shadow: 0 5px 15px rgba(0, 172, 193, 0.4);
+        }
+        .btn-audio:hover {
+            background-color: #00838f;
+        }
+        .congrats {
+            font-size: 26px;
+            color: #2e7d32;
+            font-weight: bold;
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌷 LİLA LALE 🌷</h1>
+        <div class="subtitle">Dinle, defterine güzelce yaz ve sıradakine geç!</div>
+        
+        <div class="progress" id="progressText">Cümle 1 / 9</div>
+        
+        <div class="sentence-box" id="sentenceBox">Lale.</div>
+        
+        <div>
+            <button class="btn btn-audio" onclick="cümleyiOku()">🔊 Tekrar Dinle</button>
+            <button class="btn" onclick="siradakiCumle()">✍️ Yazdım, Sıradakine Geç</button>
+        </div>
+
+        <div class="congrats" id="congratsMessage">🎉 Harikasın! Bütün cümleleri başarıyla tamamladın! 🌟</div>
+    </div>
+
+    <script>
+        // Görselden alınan cümle listesi
+        const cumleler = [
+            "Lale.",
+            "Lale al.",
+            "Nalan, lale al.",
+            "Nalan, lila lale al.",
+            "Nalan, eline lila lale al.",
+            "Nalan, lila lale al.",
+            "Nalan, lale al.",
+            "Lale al.",
+            "Lale."
+        ];
+
+        let currentIndex = 0;
+        const synth = window.speechSynthesis;
+
+        function guncelleArayuz() {
+            document.getElementById("progressText").innerText = `Cümle ${currentIndex + 1} / ${cumleler.length}`;
+            document.getElementById("sentenceBox").innerText = cumleler[currentIndex];
+        }
+
+        function cümleyiOku() {
+            if (!synth) {
+                alert("Tarayıcınız sesli okuma özelliğini desteklemiyor.");
+                return;
+            }
+            
+            synth.cancel(); // Önceki okumaları durdur
+            const utterThis = new SpeechSynthesisUtterance(cumleler[currentIndex]);
+            utterThis.lang = 'tr-TR';
+            utterThis.rate = 0.85; // Çocuklar için daha sakin ve anlaşılır hız
+            synth.speak(utterThis);
+        }
+
+        function siradakiCumle() {
+            currentIndex++;
+            if (currentIndex < cumleler.length) {
+                guncelleArayuz();
+                cümleyiOku(); // Yeni cümleye geçince otomatik oku
+            } else {
+                // Oyun bitti
+                document.getElementById("sentenceBox").style.display = "none";
+                document.getElementById("progressText").style.display = "none";
+                document.querySelector(".container div:nth-child(5)").style.display = "none"; // Butonları gizle
+                document.getElementById("congratsMessage").style.display = "block";
+                
+                // Tebrik mesajını seslendir
+                const utterThis = new SpeechSynthesisUtterance("Harikasın! Bütün cümleleri başarıyla tamamladın!");
+                utterThis.lang = 'tr-TR';
+                synth.speak(utterThis);
+            }
+        }
+
+        // Sayfa ilk açıldığında otomatik olarak ilk cümleyi okusun (birkaç saniye gecikmeyle)
+        window.onload = () => {
+            guncelleArayuz();
+            setTimeout(cümleyiOku, 1000);
+        };
+    </script>
+</body>
+</html>

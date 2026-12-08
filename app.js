@@ -51,7 +51,19 @@
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     letterGroupsContainer: document.getElementById('letterGroupsContainer'),
     letterSpotlight: document.getElementById('letterSpotlight'),
+    externalGamesGrid: document.getElementById('externalGamesGrid'),
     gameBoard: document.getElementById('gameBoard'),
+    gameCountTurkce: document.getElementById('gameCountTurkce'),
+    gameCountMat: document.getElementById('gameCountMat'),
+    gameCountHayat: document.getElementById('gameCountHayat'),
+    gamePlayerModal: document.getElementById('gamePlayerModal'),
+    gamePlayerDialog: document.getElementById('gamePlayerDialog'),
+    gamePlayerTitle: document.getElementById('gamePlayerTitle'),
+    gamePlayerSubjectBadge: document.getElementById('gamePlayerSubjectBadge'),
+    gamePlayerFrame: document.getElementById('gamePlayerFrame'),
+    claimGameStarBtn: document.getElementById('claimGameStarBtn'),
+    fullscreenGameBtn: document.getElementById('fullscreenGameBtn'),
+    openGameNewTabBtn: document.getElementById('openGameNewTabBtn'),
     lessonModal: document.getElementById('lessonModal'),
     lessonModalBody: document.getElementById('lessonModalBody'),
     modalBadges: document.getElementById('modalBadges'),
@@ -543,13 +555,73 @@
   // =========================================================
   // Oyun & Alıştırma Köşesi
   // =========================================================
+  function updateGameTabCounts() {
+    const ext = window.EXTERNAL_GAMES || { turkce: [], matematik: [], hayat: [] };
+    if (els.gameCountTurkce) els.gameCountTurkce.textContent = (ext.turkce?.length || 0) + 1;
+    if (els.gameCountMat) els.gameCountMat.textContent = (ext.matematik?.length || 0) + 1;
+    if (els.gameCountHayat) els.gameCountHayat.textContent = (ext.hayat?.length || 0) + 1;
+  }
+
+  function renderExternalGames(subjectKey) {
+    const extMap = window.EXTERNAL_GAMES || {};
+    const list = extMap[subjectKey] || [];
+    const meta = window.SUBJECT_META[subjectKey] || window.SUBJECT_META.turkce;
+
+    els.externalGamesGrid.innerHTML = '';
+    if (list.length === 0) return;
+
+    list.forEach(game => {
+      const card = document.createElement('article');
+      card.className = `ext-game-card theme-${subjectKey}`;
+      card.innerHTML = `
+        <div class="ext-game-top">
+          <div class="ext-game-emoji" aria-hidden="true">${escapeHtml(game.emoji || '🎮')}</div>
+          <span class="badge ${meta.badgeClass}">${escapeHtml(game.tag || meta.label)}</span>
+        </div>
+        <h3>${escapeHtml(game.title)}</h3>
+        <p>${escapeHtml(game.description)}</p>
+        <div class="ext-game-actions">
+          <button type="button" class="btn btn-primary btn-sm btn-play-main" data-launch-game="${escapeHtml(game.id)}" data-launch-subject="${escapeHtml(subjectKey)}">
+            ▶ Oyunu Oyna
+          </button>
+          <a href="${escapeHtml(game.url)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" title="Yeni sekmede tam ekran aç">
+            ↗
+          </a>
+        </div>
+      `;
+      els.externalGamesGrid.appendChild(card);
+    });
+  }
+
+  function openExternalGame(subjectKey, gameId) {
+    const list = (window.EXTERNAL_GAMES && window.EXTERNAL_GAMES[subjectKey]) || [];
+    const game = list.find(g => g.id === gameId);
+    if (!game) return;
+
+    const meta = window.SUBJECT_META[subjectKey] || window.SUBJECT_META.turkce;
+    els.gamePlayerSubjectBadge.className = `badge ${meta.badgeClass}`;
+    els.gamePlayerSubjectBadge.textContent = `${meta.emoji} ${meta.label}`;
+    els.gamePlayerTitle.textContent = `${game.emoji || '🎮'} ${game.title}`;
+    els.openGameNewTabBtn.href = game.url;
+    els.gamePlayerFrame.src = game.url;
+
+    els.claimGameStarBtn.disabled = false;
+    els.claimGameStarBtn.textContent = '⭐ Oynadım (+2 Yıldız)';
+    els.claimGameStarBtn.dataset.claimed = '0';
+
+    openModal(els.gamePlayerModal);
+  }
+
   function renderActiveGame() {
     if (state.activeGame === 'turkce-hece') {
+      renderExternalGames('turkce');
       renderSyllableGame();
     } else if (state.activeGame === 'mat-islem') {
+      renderExternalGames('matematik');
       if (!state.mathProblem) generateMathProblem();
       renderMathGame();
     } else {
+      renderExternalGames('hayat');
       renderLifeGame();
     }
   }
@@ -565,6 +637,7 @@
 
     els.gameBoard.innerHTML = `
       <div class="game-stage">
+        <div class="game-board-label">⚡ Hızlı Mini Alıştırma • Hece Birleştir</div>
         <div class="game-clue-emoji">${escapeHtml(item.emoji)}</div>
         <div class="game-prompt">Resimdeki kelimenin hecelerini sırayla seç!</div>
         <div class="word-slots" id="wordSlots">
@@ -678,6 +751,7 @@
     const p = state.mathProblem;
     els.gameBoard.innerHTML = `
       <div class="game-stage">
+        <div class="game-board-label">⚡ Hızlı Mini Alıştırma • Görsel Toplama &amp; Çıkarma</div>
         <div class="game-prompt">
           ${p.operator === '+' ? 'Nesneleri toplayalım! Kaç tane eder?' : 'Nesneleri çıkaralım! Kaç tane kalır?'}
         </div>
@@ -739,6 +813,7 @@
 
     els.gameBoard.innerHTML = `
       <div class="game-stage">
+        <div class="game-board-label">⚡ Hızlı Mini Alıştırma • Doğru mu, Yanlış mı?</div>
         <div class="game-clue-emoji">${escapeHtml(item.emoji)}</div>
         <div class="game-prompt">${escapeHtml(item.text)}</div>
         <div class="dy-options" id="dyOptions">
@@ -998,6 +1073,7 @@
     const content = `/* Minik Adımlar 1. Sınıf — Güncel Yayın Verisi (${new Date().toLocaleDateString('tr-TR')}) */\n\n` +
       `window.SUBJECT_META = ${JSON.stringify(window.SUBJECT_META, null, 2)};\n\n` +
       `window.LETTER_GROUPS = ${JSON.stringify(window.LETTER_GROUPS, null, 2)};\n\n` +
+      `window.EXTERNAL_GAMES = ${JSON.stringify(window.EXTERNAL_GAMES, null, 2)};\n\n` +
       `window.GAME_DATA = ${JSON.stringify(window.GAME_DATA, null, 2)};\n\n` +
       `window.INITIAL_LESSONS = ${JSON.stringify(state.lessons, null, 2)};\n`;
 
@@ -1047,6 +1123,12 @@
     document.body.style.overflow = '';
     if (modalEl === els.lessonModal) {
       stopSpeaking();
+    }
+    if (modalEl === els.gamePlayerModal) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      els.gamePlayerFrame.src = 'about:blank';
     }
   }
 
@@ -1140,6 +1222,34 @@
       });
     });
 
+    // Harici HTML oyun başlatma
+    els.externalGamesGrid.addEventListener('click', e => {
+      const btn = e.target.closest('[data-launch-game]');
+      if (btn) {
+        openExternalGame(btn.dataset.launchSubject, btn.dataset.launchGame);
+      }
+    });
+
+    els.claimGameStarBtn.addEventListener('click', () => {
+      if (els.claimGameStarBtn.dataset.claimed === '1') return;
+      els.claimGameStarBtn.dataset.claimed = '1';
+      els.claimGameStarBtn.disabled = true;
+      els.claimGameStarBtn.textContent = '✓ +2 Yıldız Eklendi';
+      addStars(2);
+      showToast('Harika oyun! +2 Yıldız kazandın! ⭐');
+    });
+
+    els.fullscreenGameBtn.addEventListener('click', () => {
+      const target = els.gamePlayerDialog;
+      if (!document.fullscreenElement) {
+        target.requestFullscreen?.().catch(() => {
+          showToast('Tam ekran açılamadı, "Yeni Sekme" ile tam sayfa açabilirsiniz.');
+        });
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
     // Yayınlama modalı açma
     const openPublisher = () => {
       switchAdminTab('create');
@@ -1181,6 +1291,7 @@
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if (!els.gamePlayerModal.classList.contains('hidden')) closeModal(els.gamePlayerModal);
         if (!els.lessonModal.classList.contains('hidden')) closeModal(els.lessonModal);
         if (!els.publishModal.classList.contains('hidden')) closeModal(els.publishModal);
       }
@@ -1191,6 +1302,7 @@
   function init() {
     loadState();
     updateStats();
+    updateGameTabCounts();
     renderLessons();
     renderLetterGroups();
     renderActiveGame();

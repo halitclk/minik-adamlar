@@ -68,6 +68,71 @@ window.LETTER_GROUPS = [
   }
 ];
 
+/* Harici HTML Oyun & Etkinlik Koleksiyonu */
+window.EXTERNAL_GAMES = {
+  turkce: [
+    {
+      id: 'game-ses-bahcesi-anetil',
+      title: 'Ses Bahçesi (A-N-E-T-İ-L)',
+      tag: '1. Grup Harfler',
+      emoji: '🌸',
+      description: 'A, N, E, T, İ, L seslerini eğlenceli bahçe etkinlikleriyle tanı, dinle ve pekiştir.',
+      url: 'oyunlar/ses-bahcesi-anetil.html'
+    },
+    {
+      id: 'game-ses-bahcesi-okurim',
+      title: 'Ses Bahçesi 2 (O-K-U-R-I-M)',
+      tag: '2. Grup Harfler',
+      emoji: '🌻',
+      description: 'O, K, U, R, I, M ses grubuyla yeni heceler ve kelimeler keşfet.',
+      url: 'oyunlar/ses-bahcesi-okurim.html'
+    },
+    {
+      id: 'game-lale-oku-yaz',
+      title: 'Lila Lale — Oku ve Yaz',
+      tag: 'Sesli Yazma Asistanı',
+      emoji: '🌷',
+      description: 'Sesli yazma asistanı eşliğinde ilk kelimeleri oku ve yazarak pratik yap.',
+      url: 'oyunlar/lale-oku-yaz.html'
+    },
+    {
+      id: 'game-lila-lale-dinle-yaz',
+      title: 'Lila Lale — Dinle ve Yaz',
+      tag: 'Dikte & Dinleme',
+      emoji: '🎧',
+      description: 'Duyduğun sesleri ve kelimeleri dikkatle dinle, doğru şekilde yaz.',
+      url: 'oyunlar/lila-lale-dinle-yaz.html'
+    },
+    {
+      id: 'game-harf-avcilari-2',
+      title: 'Harf Avcıları',
+      tag: 'Alfabe Oyunu',
+      emoji: '🎯',
+      description: 'Türkçe alfabedeki harfleri hızla tanı ve yakala! Eğlenceli harf avı oyunu.',
+      url: 'oyunlar/harf-avcilari-2.html'
+    }
+  ],
+  matematik: [
+    {
+      id: 'game-uzay-onluk-birlik',
+      title: 'Uzay Kaşifi: Onluk Birlik',
+      tag: 'Doğal Sayılar',
+      emoji: '🚀',
+      description: 'Uzay yolculuğunda sayıları onluk ve birliklerine ayırarak görevleri tamamla.',
+      url: 'oyunlar/uzay-onluk-birlik.html'
+    },
+    {
+      id: 'game-geri-sayim-kasifi',
+      title: 'Geri Sayım Kaşifi',
+      tag: 'Ritmik Sayma',
+      emoji: '🧭',
+      description: 'Geriye doğru sayma becerini geliştiren eğlenceli keşif ve roket geri sayım oyunu.',
+      url: 'oyunlar/geri-sayim-kasifi.html'
+    }
+  ],
+  hayat: []
+};
+
 /* Oyun Verileri */
 window.GAME_DATA = {
   syllableWords: [

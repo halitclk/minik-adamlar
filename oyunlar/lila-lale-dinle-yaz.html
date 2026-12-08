@@ -1,0 +1,494 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lila Lale Dinle Yaz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<style>
+/* Layout: tek sütun. Kitaptaki kesik çizgili bulut çerçevesi, cümle + dinle düğmeleri + yazma satırını tutan ana kart olur. Üstte kitaptaki gibi numaralı daireler ilerlemeyi gösterir. */
+:root {
+  --bg: #F5F1FB;
+  --card: #FFFFFF;
+  --ink: #2A2140;
+  --muted: #655B7C;
+  --line: #C9BDE6;
+  --accent: #7554C0;
+  --accent-ink: #FFFFFF;
+  --soft: #E8E0F6;
+  --ok: #1B7F54;
+  --ok-soft: #D9F1E5;
+  --bad: #B8344A;
+  --bad-soft: #FBE1E5;
+  --stem: #5E9B6A;
+  --petal: #B79CF0;
+  --petal2: #9577DD;
+  --dot-bg: #2A2140;
+  --dot-fg: #FFFFFF;
+  --r1: #F4A6C0;
+  --r2: #F2D06B;
+  --r3: #8FD6B5;
+  --r4: #B79CF0;
+  --f-display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  --f-read: 'Andika', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1B1629; --card: #261F39; --ink: #F2EDFB; --muted: #B7ACCF; --line: #5B4D82;
+    --accent: #B79CF0; --accent-ink: #1B1629; --soft: #372E52;
+    --ok: #6FD3A0; --ok-soft: #1F3C31; --bad: #FF93A4; --bad-soft: #4B2431;
+    --stem: #7FBF8B; --petal: #B79CF0; --petal2: #CDB8FA; --dot-bg: #3A3057; --dot-fg: #F2EDFB;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1B1629; --card: #261F39; --ink: #F2EDFB; --muted: #B7ACCF; --line: #5B4D82;
+  --accent: #B79CF0; --accent-ink: #1B1629; --soft: #372E52;
+  --ok: #6FD3A0; --ok-soft: #1F3C31; --bad: #FF93A4; --bad-soft: #4B2431;
+  --stem: #7FBF8B; --petal: #B79CF0; --petal2: #CDB8FA; --dot-bg: #3A3057; --dot-fg: #F2EDFB;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-read);
+  font-size: 16px;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.app { max-width: 680px; margin: 0 auto; }
+.screen { display: flex; flex-direction: column; gap: 18px; }
+
+/* Üst çubuk */
+.bar { display: flex; align-items: center; gap: 10px; }
+.bar .tulip { width: 34px; height: 42px; flex: none; }
+.bar h1 { font-family: var(--f-display); font-weight: 600; font-size: 1.5rem; margin: 0; flex: 1; }
+.count { font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Numaralı daireler */
+.dots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--dot-bg); color: var(--dot-fg);
+  border: 3px solid var(--ring, var(--r4));
+  font-family: var(--f-display); font-weight: 600; font-size: .95rem;
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+  transition: transform .15s;
+}
+.dot:nth-child(4n+1) { --ring: var(--r1); }
+.dot:nth-child(4n+2) { --ring: var(--r2); }
+.dot:nth-child(4n+3) { --ring: var(--r3); }
+.dot:nth-child(4n+4) { --ring: var(--r4); }
+.dot.done { background: var(--accent); color: var(--accent-ink); }
+.dot.now { transform: scale(1.18); box-shadow: 0 0 0 4px var(--soft); border-color: var(--accent); }
+.dot[disabled] { cursor: default; }
+
+/* Ana kart */
+.card {
+  position: relative; overflow: hidden;
+  background: var(--card);
+  border: 3px dashed var(--line);
+  border-radius: 36px;
+  padding: clamp(18px, 5vw, 32px);
+  display: flex; flex-direction: column; gap: 22px;
+}
+.target {
+  font-family: var(--f-read);
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  line-height: 1.45;
+  text-align: center;
+  min-height: 1.45em;
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+}
+.word { display: inline-block; white-space: nowrap; }
+.gap { display: inline-block; width: .32em; }
+.ch { border-radius: .18em; transition: background .15s, color .15s; }
+.ch.ok { color: var(--ok); background: var(--ok-soft); }
+.ch.bad { color: var(--bad); background: var(--bad-soft); text-decoration: underline wavy; text-underline-offset: .12em; }
+.ch.punct { color: var(--muted); }
+.hide .ch.letter.todo { color: transparent; box-shadow: inset 0 -3px 0 var(--line); }
+.hide .ch.letter.bad { color: transparent; text-decoration: none; box-shadow: inset 0 -3px 0 var(--bad); }
+
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  font-family: var(--f-display); font-weight: 600; font-size: 1.15rem;
+  border: 0; border-radius: 999px; padding: 12px 26px; min-height: 52px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+}
+.btn svg { width: 24px; height: 24px; flex: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.soft { background: var(--soft); color: var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); min-height: 44px; padding: 8px 16px; font-size: 1rem; }
+.btn.big { font-size: 1.5rem; min-height: 64px; padding: 14px 44px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn.speaking { box-shadow: 0 0 0 5px var(--soft); }
+.btn.speaking .wave { animation: pulse .9s ease-in-out infinite; }
+.btn.speaking .wave.w2 { animation-delay: .25s; }
+@keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font-family: var(--f-display); font-weight: 500; color: var(--muted); text-align: center; font-size: 1rem; }
+#write {
+  width: 100%;
+  font-family: var(--f-read); font-size: clamp(1.7rem, 7vw, 2.4rem);
+  text-align: center; padding: 14px 18px;
+  border-radius: 24px; border: 3px solid var(--line);
+  background: var(--bg); color: var(--ink); outline: none;
+}
+#write:focus { border-color: var(--accent); }
+#write.invalid { border-color: var(--bad); animation: shake .3s; }
+#write.good { border-color: var(--ok); background: var(--ok-soft); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.feedback { min-height: 2em; text-align: center; font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; color: var(--muted); }
+.feedback.bad { color: var(--bad); }
+.feedback.ok { color: var(--ok); font-size: 2rem; font-weight: 600; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i {
+  position: absolute; left: 50%; bottom: 22%; width: 12px; height: 17px;
+  border-radius: 60% 0 60% 0; background: var(--c);
+  animation: burst 1.3s ease-out forwards;
+}
+@keyframes burst {
+  from { transform: translate(-50%, 0) rotate(0); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+
+.controls { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+.note { font-size: .9rem; color: var(--muted); text-align: center; margin: 0; line-height: 1.5; }
+
+/* Başlangıç ve bitiş */
+.hero { text-align: center; align-items: center; padding-block: 12px; }
+.hero .tulip { width: 120px; height: 150px; }
+.hero h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(2.4rem, 11vw, 3.6rem); margin: 0; }
+.hero p { font-size: 1.25rem; line-height: 1.55; margin: 0; max-width: 28ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tulip" viewBox="0 0 64 80">
+    <path d="M32 44 L32 78" style="stroke:var(--stem);fill:none" stroke-width="4" stroke-linecap="round"/>
+    <path d="M32 72 C20 70 14 62 12 52 C24 54 31 60 32 72Z" style="fill:var(--stem)"/>
+    <path d="M32 66 C42 64 48 58 50 50 C40 52 33 57 32 66Z" style="fill:var(--stem)"/>
+    <path d="M32 46 C14 40 12 22 20 12 C22 24 26 34 32 46Z" style="fill:var(--petal)"/>
+    <path d="M32 46 C50 40 52 22 44 12 C42 24 38 34 32 46Z" style="fill:var(--petal)"/>
+    <path d="M32 6 C21 14 20 30 32 48 C44 30 43 14 32 6Z" style="fill:var(--petal2)"/>
+  </symbol>
+  <symbol id="speaker" viewBox="0 0 24 24">
+    <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/>
+    <path class="wave w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path class="wave w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="app">
+
+  <section id="start" class="screen hero">
+    <svg class="tulip" aria-hidden="true"><use href="#tulip"/></svg>
+    <h1>Lila Lale</h1>
+    <p>Cümleyi dinle, sonra yaz. Doğru yazınca sıradaki cümleye geçeriz.</p>
+    <button id="go" class="btn primary big" type="button">Başla</button>
+    <p class="note">Sesi açmayı unutma.</p>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <div class="bar">
+      <svg class="tulip" aria-hidden="true"><use href="#tulip"/></svg>
+      <h1>Lila Lale</h1>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="dots" id="dots"></div>
+
+    <div class="card" id="card">
+      <div class="target" id="target" aria-live="polite"></div>
+      <div class="actions">
+        <button id="listen" class="btn primary" type="button"><svg aria-hidden="true"><use href="#speaker"/></svg>Dinle</button>
+        <button id="slow" class="btn soft" type="button">Yavaş dinle</button>
+      </div>
+      <div class="field">
+        <label for="write">Duyduğun cümleyi buraya yaz</label>
+        <input id="write" type="text" lang="tr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev" class="btn ghost" type="button">← Önceki</button>
+      <button id="toggle" class="btn ghost" type="button" aria-pressed="false">Cümleyi gizle</button>
+      <button id="next" class="btn ghost" type="button">Sonraki →</button>
+    </div>
+    <p class="note" id="voiceNote" hidden></p>
+    <p class="note">Büyük küçük harf ve noktalama işaretleri aranmaz. Cümle gizlenirse çocuk sadece dinleyerek yazar.</p>
+  </section>
+
+  <section id="end" class="screen hero" hidden>
+    <svg class="tulip" aria-hidden="true"><use href="#tulip"/></svg>
+    <h1>Aferin!</h1>
+    <p>Dokuz cümlenin hepsini yazdın.</p>
+    <button id="again" class="btn primary big" type="button">Baştan yaz</button>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var SENTENCES = [
+    "Lale.",
+    "Lale al.",
+    "Nalan, lale al.",
+    "Nalan, lila lale al.",
+    "Nalan, eline lila lale al.",
+    "Nalan, lila lale al.",
+    "Nalan, lale al.",
+    "Lale al.",
+    "Lale."
+  ];
+  var PRAISE = ["Aferin!", "Harika!", "Çok güzel!", "Bravo!", "Süpersin!"];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var low = function (s) { return s.toLocaleLowerCase("tr"); };
+  var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+
+  var idx = 0, cur = null, els = [], done = new Set();
+  var locked = false, hidden = false, voice = null;
+  var speechToken = 0, sentenceToken = 0, praiseCount = 0, wasBad = false;
+
+  var input = $("write"), feedback = $("feedback");
+
+  /* Hazırlık: cümleyi harf harf, noktalamasız ve küçük harfe çevrilmiş haliyle eşleştir */
+  function prepare(text) {
+    var chars = Array.from(text), norm = "", map = [];
+    chars.forEach(function (c) {
+      if (/[.,!?;:]/.test(c)) { map.push(-1); }
+      else if (c === " ") { if (norm && !/ $/.test(norm)) norm += " "; map.push(-2); }
+      else { map.push(norm.length); norm += low(c); }
+    });
+    return { chars: chars, norm: norm, map: map };
+  }
+  function normTyped(s) {
+    return low(s.replace(/I/g, "i")).replace(/[.,!?;:'"“”’…]/g, "").replace(/\s+/g, " ").replace(/^ /, "");
+  }
+
+  /* Ses */
+  function checkVoices() {
+    var note = $("voiceNote");
+    if (!synth) {
+      note.textContent = "Bu tarayıcı sesli okumayı desteklemiyor. Chrome, Edge veya Safari ile açın.";
+      note.hidden = false; return;
+    }
+    var vs = synth.getVoices();
+    voice = null;
+    for (var i = 0; i < vs.length; i++) { if (/^tr([-_]|$)/i.test(vs[i].lang)) { voice = vs[i]; break; } }
+    if (vs.length > 0 && !voice) {
+      note.textContent = "Bu cihazda Türkçe ses görünmüyor. Ses yanlış çıkarsa cihaz ayarlarından Türkçe ses ekleyin.";
+      note.hidden = false;
+    } else { note.hidden = true; }
+  }
+  if (synth) {
+    checkVoices();
+    if (synth.addEventListener) synth.addEventListener("voiceschanged", checkVoices);
+  } else { checkVoices(); }
+
+  function setSpeaking(on) {
+    $("listen").classList.toggle("speaking", on);
+  }
+  function say(text, rate, cb) {
+    var mine = ++speechToken;
+    if (!synth) { if (cb) setTimeout(function () { if (mine === speechToken) cb(); }, 700); return; }
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "tr-TR";
+    if (voice) u.voice = voice;
+    u.rate = rate; u.pitch = 1.05;
+    var fin = false;
+    function end() {
+      if (fin) return; fin = true;
+      if (mine !== speechToken) return;
+      setSpeaking(false);
+      if (cb) cb();
+    }
+    u.onstart = function () { if (mine === speechToken) setSpeaking(true); };
+    u.onend = end; u.onerror = end;
+    setTimeout(function () { if (mine === speechToken) synth.speak(u); }, 60);
+    if (cb) setTimeout(end, 3500);
+  }
+
+  /* Ekran */
+  function showScreen(name) {
+    ["start", "play", "end"].forEach(function (n) { $(n).hidden = n !== name; });
+  }
+
+  function renderDots() {
+    var box = $("dots"); box.textContent = "";
+    SENTENCES.forEach(function (_, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dot" + (done.has(i) ? " done" : "") + (i === idx ? " now" : "");
+      b.textContent = String(i + 1);
+      b.setAttribute("aria-label", (i + 1) + ". cümle" + (done.has(i) ? ", yazıldı" : ""));
+      if (i === idx) b.setAttribute("aria-current", "step");
+      b.disabled = locked;
+      b.addEventListener("click", function () { go(i, true); });
+      box.appendChild(b);
+    });
+    $("count").textContent = (idx + 1) + " / " + SENTENCES.length;
+  }
+
+  function renderTarget() {
+    var box = $("target"); box.textContent = ""; els = [];
+    var word = null;
+    cur.chars.forEach(function (c, i) {
+      if (c === " ") {
+        word = null;
+        var g = document.createElement("span"); g.className = "gap"; box.appendChild(g);
+        els.push(null); return;
+      }
+      if (!word) { word = document.createElement("span"); word.className = "word"; box.appendChild(word); }
+      var s = document.createElement("span");
+      s.className = "ch " + (cur.map[i] === -1 ? "punct" : "letter") + " todo";
+      s.textContent = c;
+      word.appendChild(s); els.push(s);
+    });
+  }
+
+  function setLocked(on) {
+    locked = on;
+    ["listen", "slow", "prev", "next"].forEach(function (id) { $(id).disabled = on; });
+    input.readOnly = on;
+    document.querySelectorAll(".dot").forEach(function (d) { d.disabled = on; });
+  }
+
+  /* Her tuşta: yazılanı hedefle karşılaştır */
+  function update() {
+    if (!cur || locked) return;
+    var n = cur.norm, typed = normTyped(input.value);
+    var m = Math.min(typed.length, n.length), bad = -1, k;
+    for (k = 0; k < m; k++) { if (typed[k] !== n[k]) { bad = k; break; } }
+    var extra = bad < 0 && typed.trimEnd().length > n.length;
+    var complete = bad < 0 && typed.trimEnd() === n;
+    var badLetter = bad >= 0 ? (n[bad] === " " ? bad - 1 : bad) : -1;
+
+    var lastState = null;
+    cur.chars.forEach(function (c, i) {
+      var el = els[i]; if (!el) return;
+      var kk = cur.map[i], st;
+      if (kk === -1) { st = lastState === "ok" ? "ok" : "todo"; }
+      else {
+        if (complete) st = "ok";
+        else if (bad >= 0) st = kk < badLetter ? "ok" : (kk === badLetter ? "bad" : "todo");
+        else st = kk < typed.length ? "ok" : "todo";
+        lastState = st;
+      }
+      el.className = "ch " + (kk === -1 ? "punct" : "letter") + " " + st;
+    });
+
+    var isBad = bad >= 0 || extra;
+    input.classList.toggle("invalid", isBad);
+    if (isBad && !wasBad) { input.style.animation = "none"; void input.offsetWidth; input.style.animation = ""; }
+    wasBad = isBad;
+
+    var msg = "";
+    if (bad >= 0) {
+      msg = n[bad] === " " ? "Kelime bitti. Boşluk bırak."
+          : typed[bad] === " " ? "Kelime bitmedi. Kırmızı harfe bak."
+          : "Bu harf yanlış. Silip tekrar yaz.";
+    } else if (extra) { msg = "Fazla harf var. Sondakini sil."; }
+    else if (!input.value) { msg = "Dinle, sonra yaz."; }
+    feedback.className = "feedback" + (isBad ? " bad" : "");
+    feedback.textContent = msg;
+
+    if (complete) finishSentence();
+  }
+
+  function finishSentence() {
+    var token = sentenceToken, advanced = false;
+    done.add(idx);
+    setLocked(true);
+    input.classList.remove("invalid"); input.classList.add("good");
+    renderDots();
+    var praise = PRAISE[praiseCount++ % PRAISE.length];
+    feedback.className = "feedback ok"; feedback.textContent = praise;
+    burst();
+    function advance() {
+      if (advanced || token !== sentenceToken) return;
+      advanced = true;
+      if (idx < SENTENCES.length - 1) go(idx + 1, true);
+      else finishAll();
+    }
+    say(praise, 0.95, advance);
+    setTimeout(advance, 4200);
+  }
+
+  function burst() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = $("confetti"), colors = ["--petal", "--petal2", "--r1", "--r2", "--r3", "--ok"];
+    box.textContent = "";
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement("i");
+      var a = (Math.random() * 140 + 20) * Math.PI / 180, d = 90 + Math.random() * 150;
+      p.style.setProperty("--c", "var(" + colors[i % colors.length] + ")");
+      p.style.setProperty("--dx", (Math.cos(a) * d * (Math.random() < .5 ? -1 : 1)).toFixed(0) + "px");
+      p.style.setProperty("--dy", (-Math.sin(a) * d - 40).toFixed(0) + "px");
+      p.style.setProperty("--rot", (Math.random() * 540 - 270).toFixed(0) + "deg");
+      box.appendChild(p);
+    }
+    setTimeout(function () { box.textContent = ""; }, 1500);
+  }
+
+  function go(i, autoplay) {
+    sentenceToken++;
+    idx = i; cur = prepare(SENTENCES[i]);
+    wasBad = false;
+    setLocked(false);
+    input.value = ""; input.classList.remove("good", "invalid");
+    $("confetti").textContent = "";
+    renderTarget(); renderDots(); update();
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    if (autoplay) say(SENTENCES[i], 0.8);
+  }
+
+  function finishAll() {
+    sentenceToken++;
+    showScreen("end");
+    say("Aferin! Dokuz cümlenin hepsini yazdın.", 0.9);
+  }
+
+  function applyHide() {
+    $("card").classList.toggle("hide", hidden);
+    $("toggle").textContent = hidden ? "Cümleyi göster" : "Cümleyi gizle";
+    $("toggle").setAttribute("aria-pressed", hidden ? "true" : "false");
+  }
+
+  /* Olaylar */
+  input.addEventListener("input", update);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); if (!locked) say(SENTENCES[idx], 0.8); }
+  });
+  $("go").addEventListener("click", function () { done.clear(); showScreen("play"); go(0, true); });
+  $("again").addEventListener("click", function () { done.clear(); showScreen("play"); go(0, true); });
+  $("listen").addEventListener("click", function () { say(SENTENCES[idx], 0.8); input.focus(); });
+  $("slow").addEventListener("click", function () { say(SENTENCES[idx], 0.5); input.focus(); });
+  $("prev").addEventListener("click", function () { if (idx > 0) go(idx - 1, true); });
+  $("next").addEventListener("click", function () { if (idx < SENTENCES.length - 1) go(idx + 1, true); });
+  $("toggle").addEventListener("click", function () {
+    hidden = !hidden; applyHide();
+    try { localStorage.setItem("lila-lale-gizle", hidden ? "1" : "0"); } catch (e) {}
+    input.focus();
+  });
+
+  try { hidden = localStorage.getItem("lila-lale-gizle") === "1"; } catch (e) {}
+  applyHide();
+})();
+</script>
+
+</body></html>
