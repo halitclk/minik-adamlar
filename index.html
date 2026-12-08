@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minik Adımlar 1. Sınıf — Türkçe, Matematik ve Hayat Bilgisi</title>
+  <meta name="description" content="İlkokul 1. sınıflar için eğlenceli Türkçe, Matematik ve Hayat Bilgisi konu anlatımları, sesli okuma, çalışma kağıtları ve interaktif alıştırmalar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Minik Adımlar Ana Sayfa">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+            <rect width="48" height="48" rx="14" fill="#FF6B6B"/>
+            <path d="M12 31C12 24 17 19 24 19C31 19 36 24 36 31" stroke="#FFFBF5" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="18" cy="15" r="3.5" fill="#FFD166"/>
+            <circle cx="30" cy="15" r="3.5" fill="#FFD166"/>
+            <path d="M19 31L24 25L29 31" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Minik Adımlar</strong>
+          <small>1. Sınıf Ders Portalı</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Ana menü">
+        <a href="#dersler" class="nav-link active" data-nav="dersler">Ders İçerikleri</a>
+        <a href="#oyun-kosesi" class="nav-link" data-nav="oyun-kosesi">Oyun &amp; Alıştırma</a>
+        <a href="#harf-panosu" class="nav-link" data-nav="harf-panosu">Harf Grupları</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="star-badge" title="Kazandığın Yıldızlar">
+          <span class="star-icon" aria-hidden="true">⭐</span>
+          <span id="totalStars">0</span>
+          <span class="star-label">Yıldız</span>
+        </div>
+        <button type="button" class="btn btn-publish" id="openPublishBtn">
+          <span aria-hidden="true">＋</span> İçerik Yayınla
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero / Karşılama Alanı -->
+    <section class="hero no-print">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-pill">🎒 İlkokul 1. Sınıf • MEB Müfredatına Uygun</span>
+          <h1>Okumayı, Saymayı ve Hayatı <span class="highlight">Eğlenerek</span> Öğren!</h1>
+          <p class="hero-desc">
+            1. sınıf öğrencileri, öğretmenler ve veliler için özenle hazırlanmış
+            <strong>Türkçe</strong>, <strong>Matematik</strong> ve <strong>Hayat Bilgisi</strong>
+            konu anlatımları, sesli dinleme desteği, yazdırılabilir çalışma kağıtları ve mini oyunlar bir arada.
+          </p>
+          <div class="hero-cta">
+            <a href="#dersler" class="btn btn-primary btn-lg">📚 Derslere Başla</a>
+            <a href="#oyun-kosesi" class="btn btn-secondary btn-lg">🎮 Alıştırma Yap</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <strong id="statTotalLessons">0</strong>
+              <span>Ders İçeriği</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="statCompletedLessons">0</strong>
+              <span>Tamamlanan</span>
+            </div>
+            <div class="stat-pill">
+              <strong>3</strong>
+              <span>Temel Ders</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Ders Hızlı Kartları -->
+        <div class="hero-visual">
+          <div class="subject-showcase">
+            <button type="button" class="showcase-card theme-turkce" data-jump-subject="turkce">
+              <div class="showcase-icon">📖</div>
+              <div class="showcase-info">
+                <h3>Türkçe</h3>
+                <p>Harf grupları, heceler, ilk okuma metinleri</p>
+              </div>
+              <span class="showcase-count" id="countTurkce">0 içerik</span>
+            </button>
+
+            <button type="button" class="showcase-card theme-matematik" data-jump-subject="matematik">
+              <div class="showcase-icon">🔢</div>
+              <div class="showcase-info">
+                <h3>Matematik</h3>
+                <p>Rakamlar, toplama, çıkarma ve şekiller</p>
+              </div>
+              <span class="showcase-count" id="countMatematik">0 içerik</span>
+            </button>
+
+            <button type="button" class="showcase-card theme-hayat" data-jump-subject="hayat">
+              <div class="showcase-icon">🌱</div>
+              <div class="showcase-info">
+                <h3>Hayat Bilgisi</h3>
+                <p>Okul, sağlık, güvenlik ve doğada yaşam</p>
+              </div>
+              <span class="showcase-count" id="countHayat">0 içerik</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ders İçerikleri Bölümü -->
+    <section id="dersler" class="section lessons-section no-print">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>📚 Ders İçerikleri</h2>
+            <p>İstediğin dersi seç, konuyu sesli dinle, mini testi çöz ve çalışma kağıdını yazdır.</p>
+          </div>
+          <div class="search-wrap">
+            <label for="searchInput" class="sr-only">Konu ara</label>
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="searchInput" placeholder="Konu, harf veya ünite ara..." autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Filtre Çubuğu -->
+        <div class="filters-bar">
+          <div class="subject-tabs" role="tablist" aria-label="Ders seçimi">
+            <button type="button" class="tab-btn active" data-subject="all" role="tab" aria-selected="true">
+              ✨ Tüm Dersler
+            </button>
+            <button type="button" class="tab-btn tab-turkce" data-subject="turkce" role="tab" aria-selected="false">
+              📖 Türkçe
+            </button>
+            <button type="button" class="tab-btn tab-matematik" data-subject="matematik" role="tab" aria-selected="false">
+              🔢 Matematik
+            </button>
+            <button type="button" class="tab-btn tab-hayat" data-subject="hayat" role="tab" aria-selected="false">
+              🌱 Hayat Bilgisi
+            </button>
+          </div>
+
+          <div class="type-filter">
+            <label for="typeSelect">Tür:</label>
+            <select id="typeSelect">
+              <option value="all">Tüm Türler</option>
+              <option value="Konu Anlatımı">Konu Anlatımı</option>
+              <option value="Çalışma Kağıdı">Çalışma Kağıdı</option>
+              <option value="Okuma Metni">Okuma Metni</option>
+              <option value="Etkinlik">Etkinlik</option>
+              <option value="Video">Video</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ders Kartları Grid -->
+        <div id="lessonsGrid" class="lessons-grid" aria-live="polite"></div>
+
+        <!-- Boş Durum -->
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-emoji">🔎</div>
+          <h3>Aradığın kriterde içerik bulunamadı</h3>
+          <p>Farklı bir kelime deneyebilir veya yeni bir ders içeriği yayınlayabilirsin.</p>
+          <button type="button" class="btn btn-primary" id="resetFiltersBtn">Filtreleri Temizle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- İnteraktif 1. Sınıf Harf Grupları Panosu -->
+    <section id="harf-panosu" class="section letters-section no-print">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>🔤 1. Sınıf Ses ve Harf Grupları Panosu</h2>
+            <p>Yeni müfredat ses gruplarındaki harflere tıkla, sesli okunuşunu ve örnek kelimesini dinle!</p>
+          </div>
+          <div class="speech-hint">🔊 Harflere tıklayarak sesli dinleyebilirsin</div>
+        </div>
+        <div id="letterGroupsContainer" class="letter-groups-grid"></div>
+        <div id="letterSpotlight" class="letter-spotlight hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- İnteraktif Oyun ve Alıştırma Köşesi -->
+    <section id="oyun-kosesi" class="section games-section no-print">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>🎮 Oyun &amp; Alıştırma Köşesi</h2>
+            <p>Her doğru cevap sana <strong>+1 Yıldız ⭐</strong> kazandırır! Haydi pratik yapalım.</p>
+          </div>
+        </div>
+
+        <div class="game-switcher" role="tablist" aria-label="Oyun seçimi">
+          <button type="button" class="game-tab active" data-game="turkce-hece">
+            📖 Türkçe: Hece Birleştir
+          </button>
+          <button type="button" class="game-tab" data-game="mat-islem">
+            🔢 Matematik: Görsel İşlem
+          </button>
+          <button type="button" class="game-tab" data-game="hayat-dy">
+            🌱 Hayat Bilgisi: Doğru mu Yanlış mı?
+          </button>
+        </div>
+
+        <div id="gameBoard" class="game-board"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div>
+        <strong>Minik Adımlar • 1. Sınıf Ders Portalı</strong>
+        <p>Türkçe, Matematik ve Hayat Bilgisi dersleri için interaktif eğitim ve içerik yayınlama platformu.</p>
+      </div>
+      <div class="footer-tools">
+        <button type="button" class="btn btn-outline btn-sm" id="footerPublishBtn">📝 İçerik Yönetimi</button>
+        <button type="button" class="btn btn-outline btn-sm" id="exportDataJsBtn">💾 data.js İndir</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Ders Okuma & Etkinlik Modalı -->
+  <div id="lessonModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalLessonTitle">
+    <div class="modal-backdrop" data-close-modal="lessonModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-top no-print">
+        <div class="modal-badges" id="modalBadges"></div>
+        <div class="modal-top-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="speakLessonBtn" title="Konuyu Sesli Dinle">
+            🔊 Sesli Dinle
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" id="printLessonBtn" title="Çalışma Kağıdını Yazdır">
+            🖨️ Yazdır
+          </button>
+          <button type="button" class="btn-icon-close" data-close-modal="lessonModal" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="lessonModalBody">
+        <!-- JS ile doldurulur -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Öğretmen / İçerik Yayınlama ve Yönetim Modalı -->
+  <div id="publishModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+    <div class="modal-backdrop" data-close-modal="publishModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-top">
+        <h2 id="publishModalTitle">📝 İçerik Yayınlama ve Yönetim Paneli</h2>
+        <button type="button" class="btn-icon-close" data-close-modal="publishModal" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab active" data-admin-tab="create">➕ Yeni İçerik Yayınla</button>
+          <button type="button" class="admin-tab" data-admin-tab="manage">📂 Yayınlanan İçerikler (<span id="manageCount">0</span>)</button>
+          <button type="button" class="admin-tab" data-admin-tab="backup">💾 Yedekle &amp; Siteye Aktar</button>
+        </div>
+
+        <!-- Sekme 1: Yeni İçerik Ekle / Düzenle -->
+        <div id="adminTabCreate" class="admin-panel">
+          <form id="publishForm" class="publish-form">
+            <input type="hidden" id="editLessonId" value="" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="formSubject">Ders *</label>
+                <select id="formSubject" required>
+                  <option value="turkce">📖 Türkçe</option>
+                  <option value="matematik">🔢 Matematik</option>
+                  <option value="hayat">🌱 Hayat Bilgisi</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="formType">İçerik Türü *</label>
+                <select id="formType" required>
+                  <option value="Konu Anlatımı">Konu Anlatımı</option>
+                  <option value="Çalışma Kağıdı">Çalışma Kağıdı</option>
+                  <option value="Okuma Metni">Okuma Metni</option>
+                  <option value="Etkinlik">Etkinlik</option>
+                  <option value="Video">Video</option>
+                </select>
+              </div>
+              <div class="form-group form-group-sm">
+                <label for="formEmoji">Simge</label>
+                <input type="text" id="formEmoji" value="📘" maxlength="4" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="formTitle">İçerik Başlığı *</label>
+                <input type="text" id="formTitle" placeholder="Örn: 3. Grup Harfler: Ü, S, Ö, Y, D, Z" required />
+              </div>
+              <div class="form-group">
+                <label for="formUnit">Ünite / Tema *</label>
+                <input type="text" id="formUnit" placeholder="Örn: Okuma Yazma Öğreniyorum" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="formSummary">Kısa Özet (Kart üzerinde görünür) *</label>
+              <input type="text" id="formSummary" placeholder="Örn: Yeni harfleri tanıyalım, hece ve cümle oluşturalım." required />
+            </div>
+
+            <div class="form-group">
+              <label for="formContent">Konu Anlatımı / Metin İçeriği *</label>
+              <textarea id="formContent" rows="5" placeholder="Her paragrafı yeni satıra yazabilirsin. Örnekler veya kısa açıklamalar ekle..." required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="formObjectives">Kazanımlar (Her satıra bir kazanım)</label>
+                <textarea id="formObjectives" rows="3" placeholder="Sesleri doğru tanır ve yazar.&#10;Heceleri birleştirerek kelime okur."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="formWorksheet">Çalışma Kağıdı Soruları (Her satıra bir soru)</label>
+                <textarea id="formWorksheet" rows="3" placeholder="Aşağıdaki kelimeleri 3 kez yazalım:&#10;Resimdeki varlıkların adını söyleyelim:"></textarea>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="formVideoUrl">YouTube Video Bağlantısı (İsteğe bağlı)</label>
+              <input type="url" id="formVideoUrl" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+
+            <fieldset class="quiz-fieldset">
+              <legend>🎯 Mini Soru Ekle (İsteğe bağlı — öğrenci test çözebilir)</legend>
+              <div class="form-group">
+                <label for="formQuizQ">Soru Metni</label>
+                <input type="text" id="formQuizQ" placeholder="Örn: 4 elma ile 3 elmayı toplarsak kaç elma olur?" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="formQuizA">A Seçeneği</label>
+                  <input type="text" id="formQuizA" placeholder="6" />
+                </div>
+                <div class="form-group">
+                  <label for="formQuizB">B Seçeneği</label>
+                  <input type="text" id="formQuizB" placeholder="7" />
+                </div>
+                <div class="form-group">
+                  <label for="formQuizC">C Seçeneği</label>
+                  <input type="text" id="formQuizC" placeholder="8" />
+                </div>
+                <div class="form-group form-group-sm">
+                  <label for="formQuizCorrect">Doğru Cevap</label>
+                  <select id="formQuizCorrect">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitLessonBtn">🚀 İçeriği Yayınla</button>
+              <button type="button" class="btn btn-outline hidden" id="cancelEditBtn">Düzenlemeyi İptal Et</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sekme 2: Mevcut İçerikleri Yönet -->
+        <div id="adminTabManage" class="admin-panel hidden">
+          <div id="manageList" class="manage-list"></div>
+        </div>
+
+        <!-- Sekme 3: Yedekleme ve Kalıcı Yayınlama -->
+        <div id="adminTabBackup" class="admin-panel hidden">
+          <div class="backup-cards">
+            <div class="backup-card">
+              <h3>🌐 Siteye Kalıcı Yayınla (<code>data.js</code> İndir)</h3>
+              <p>
+                Bu panelden eklediğin tüm yeni içerikleri tek tıkla <code>data.js</code> dosyası olarak indir.
+                Proje klasöründeki mevcut <code>data.js</code> dosyasını bununla değiştirdiğinde tüm ziyaretçiler yeni derslerini görebilir!
+              </p>
+              <button type="button" class="btn btn-primary" id="backupExportJsBtn">⬇️ data.js Olarak İndir</button>
+            </div>
+
+            <div class="backup-card">
+              <h3>📦 JSON Yedeği Al veya Yükle</h3>
+              <p>İçeriklerini bilgisayarına yedekleyebilir ya da başka bir bilgisayardan yükleyebilirsin.</p>
+              <div class="backup-btn-row">
+                <button type="button" class="btn btn-secondary" id="backupExportJsonBtn">JSON Yedek İndir</button>
+                <label class="btn btn-outline file-upload-btn">
+                  JSON Yükle
+                  <input type="file" id="importJsonInput" accept="application/json" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="backup-card backup-card-danger">
+              <h3>🔄 Varsayılan İçeriklere Dön</h3>
+              <p>Tarayıcıdaki yerel değişiklikleri temizler ve başlangıçtaki örnek 1. sınıf müfredatına döner.</p>
+              <button type="button" class="btn btn-danger-outline" id="resetDefaultDataBtn">Varsayılana Sıfırla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
