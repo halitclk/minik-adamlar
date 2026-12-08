@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minik Adımlar 1. Sınıf — Türkçe, Matematik ve Hayat Bilgisi</title>
+  <title>Minik Adamlar 1. Sınıf — Türkçe, Matematik ve Hayat Bilgisi</title>
   <meta name="description" content="İlkokul 1. sınıflar için eğlenceli Türkçe, Matematik ve Hayat Bilgisi konu anlatımları, sesli okuma, çalışma kağıtları ve interaktif alıştırmalar." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('minikAdamlar_theme_v1');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -14,7 +25,7 @@
   <!-- Üst Gezinme Çubuğu -->
   <header class="site-header no-print">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Minik Adımlar Ana Sayfa">
+      <a href="#top" class="brand" aria-label="Minik Adamlar Ana Sayfa">
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
             <rect width="48" height="48" rx="14" fill="#FF6B6B"/>
@@ -25,7 +36,7 @@
           </svg>
         </span>
         <span class="brand-text">
-          <strong>Minik Adımlar</strong>
+          <strong>Minik Adamlar</strong>
           <small>1. Sınıf Ders Portalı</small>
         </span>
       </a>
@@ -37,6 +48,9 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="btn-theme-toggle" id="themeToggleBtn" aria-label="Koyu moda geç" title="Koyu / Açık Mod">
+          <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+        </button>
         <div class="star-badge" title="Kazandığın Yıldızlar">
           <span class="star-icon" aria-hidden="true">⭐</span>
           <span id="totalStars">0</span>
@@ -224,7 +238,7 @@
   <footer class="site-footer no-print">
     <div class="container footer-inner">
       <div>
-        <strong>Minik Adımlar • 1. Sınıf Ders Portalı</strong>
+        <strong>Minik Adamlar • 1. Sınıf Ders Portalı</strong>
         <p>Türkçe, Matematik ve Hayat Bilgisi dersleri için interaktif eğitim ve içerik yayınlama platformu.</p>
       </div>
       <div class="footer-tools">

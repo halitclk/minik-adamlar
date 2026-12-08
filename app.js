@@ -7,6 +7,7 @@
 
   const STORAGE_LESSONS_KEY = 'minikAdimlar_lessons_v1';
   const STORAGE_PROGRESS_KEY = 'minikAdimlar_progress_v1';
+  const STORAGE_THEME_KEY = 'minikAdamlar_theme_v1';
 
   const PRAISE_WORDS = [
     'Harikasın! 🌟',
@@ -38,6 +39,8 @@
 
   // DOM Referansları
   const els = {
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
+    themeToggleIcon: document.getElementById('themeToggleIcon'),
     totalStars: document.getElementById('totalStars'),
     statTotalLessons: document.getElementById('statTotalLessons'),
     statCompletedLessons: document.getElementById('statCompletedLessons'),
@@ -322,7 +325,7 @@
 
     let html = `
       <div class="print-header-info">
-        <span>Minik Adımlar • 1. Sınıf ${escapeHtml(meta.label)} Çalışma Kağıdı</span>
+        <span>Minik Adamlar • 1. Sınıf ${escapeHtml(meta.label)} Çalışma Kağıdı</span>
         <span>Ad Soyad: ___________________ &nbsp; Tarih: ___/___/20__</span>
       </div>
 
@@ -330,7 +333,7 @@
         <div class="lesson-hero-emoji">${escapeHtml(lesson.emoji || meta.emoji)}</div>
         <div>
           <h2 id="modalLessonTitle">${escapeHtml(lesson.title)}</h2>
-          <p style="margin:0;color:#475569;font-weight:700;">${escapeHtml(lesson.summary)}</p>
+          <p style="margin:0;color:var(--text-muted);font-weight:700;">${escapeHtml(lesson.summary)}</p>
         </div>
       </div>
     `;
@@ -427,7 +430,7 @@
 
     html += `
       <div class="complete-bar no-print">
-        <span style="font-weight:800;color:#475569;">
+        <span style="font-weight:800;color:var(--text-muted);">
           ${isDone ? '🎉 Bu dersi tamamladın! İstediğin zaman tekrar edebilirsin.' : 'Dersi bitirdiğinde tamamlandı olarak işaretle ve +3 Yıldız kazan!'}
         </span>
         <button type="button" class="btn ${isDone ? 'btn-soft' : 'btn-secondary'}" id="markCompleteBtn">
@@ -921,7 +924,7 @@
           <span style="font-size:1.5rem;">${escapeHtml(lesson.emoji || meta.emoji)}</span>
           <div>
             <strong>${escapeHtml(lesson.title)}</strong>
-            <div style="font-size:0.84rem;color:#64748B;font-weight:700;">
+            <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">
               ${escapeHtml(meta.label)} • ${escapeHtml(lesson.unit)} • ${escapeHtml(lesson.type)}
             </div>
           </div>
@@ -1070,7 +1073,7 @@
   }
 
   function exportAsDataJs() {
-    const content = `/* Minik Adımlar 1. Sınıf — Güncel Yayın Verisi (${new Date().toLocaleDateString('tr-TR')}) */\n\n` +
+    const content = `/* Minik Adamlar 1. Sınıf — Güncel Yayın Verisi (${new Date().toLocaleDateString('tr-TR')}) */\n\n` +
       `window.SUBJECT_META = ${JSON.stringify(window.SUBJECT_META, null, 2)};\n\n` +
       `window.LETTER_GROUPS = ${JSON.stringify(window.LETTER_GROUPS, null, 2)};\n\n` +
       `window.EXTERNAL_GAMES = ${JSON.stringify(window.EXTERNAL_GAMES, null, 2)};\n\n` +
@@ -1298,8 +1301,42 @@
     });
   }
 
+  // Tema Yönetimi (Açık / Koyu Mod)
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    if (els.themeToggleIcon) {
+      els.themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+    }
+    if (els.themeToggleBtn) {
+      els.themeToggleBtn.setAttribute('aria-label', isDark ? 'Açık moda geç' : 'Koyu moda geç');
+      els.themeToggleBtn.setAttribute('title', isDark ? 'Açık Moda Geç' : 'Koyu Moda Geç');
+    }
+  }
+
+  function initTheme() {
+    const isDarkActive = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDarkActive ? 'dark' : 'light');
+
+    if (els.themeToggleBtn) {
+      els.themeToggleBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, next);
+        } catch {}
+        showToast(next === 'dark' ? '🌙 Koyu mod açıldı' : '☀️ Açık mod açıldı');
+      });
+    }
+  }
+
   // Başlat
   function init() {
+    initTheme();
     loadState();
     updateStats();
     updateGameTabCounts();
